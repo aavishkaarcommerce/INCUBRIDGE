@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>INCUBRIDGE — Mobile App Prototype</title>
+  <style>
+    :root {
+      --navy: #0B2545;
+      --teal: #134074;
+      --gold: #F4B400;
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --text: #0F172A;
+      --muted: #475569;
+      --border: #E2E8F0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body {
+      background: radial-gradient(circle at top, #134074 0%, #0B2545 55%, #061326 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      color: var(--text);
+    }
+    .phone-frame {
+      width: 100%;
+      max-width: 420px;
+      height: 844px;
+      max-height: 94vh;
+      background: var(--bg);
+      border-radius: 40px;
+      box-shadow: 0 28px 80px rgba(0,0,0,0.45), inset 0 0 0 8px #0f172a;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+    @media (max-width: 480px) {
+      body { padding: 0; background: var(--bg); }
+      .phone-frame { max-width: 100%; height: 100vh; max-height: 100vh; border-radius: 0; box-shadow: none; }
+    }
+    /* Splash / Front-end screen (like opening a mobile app) */
+    .splash-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      background: linear-gradient(165deg, var(--navy) 0%, var(--teal) 70%, #0d325e 100%);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 24px;
+      text-align: center;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    .splash-screen.hide {
+      opacity: 0;
+      transform: scale(1.03);
+      pointer-events: none;
+    }
+    .splash-mark {
+      width: 76px;
+      height: 76px;
+      border-radius: 24px;
+      background: rgba(255,255,255,0.12);
+      border: 2px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      font-weight: 900;
+      color: var(--gold);
+      margin-bottom: 18px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.28);
+    }
+    .splash-title {
+      font-size: 30px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      margin-bottom: 8px;
+    }
+    .splash-tagline {
+      font-size: 13.5px;
+      color: #E2E8F0;
+      line-height: 1.5;
+      max-width: 280px;
+      margin-bottom: 28px;
+    }
+    .splash-cta {
+      background: var(--gold);
+      color: var(--navy);
+      border: none;
+      border-radius: 999px;
+      padding: 11px 24px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(244,180,0,0.28);
+    }
+    .status-bar {
+      background: var(--navy);
+      color: #fff;
+      padding: 10px 20px 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+    .app-header {
+      background: var(--navy);
+      color: #fff;
+      padding: 6px 16px 14px;
+      border-bottom: 3px solid var(--gold);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .app-header h1 { font-size: 17px; letter-spacing: 0.06em; font-weight: 800; }
+    .app-header p { font-size: 11px; color: #CBD5E1; }
+    .header-actions { display: flex; gap: 6px; }
+    .pill-btn {
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .role-strip {
+      background: #EEF2F6;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+    .seg { display: flex; background: #DCE3EC; border-radius: 8px; padding: 2px; gap: 2px; }
+    .seg button {
+      border: none; background: transparent; padding: 4px 9px; border-radius: 6px;
+      font-size: 11px; font-weight: 600; color: var(--muted); cursor: pointer;
+    }
+    .seg button.active { background: var(--surface); color: var(--navy); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+    .scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px;
+      box-shadow: 0 2px 6px rgba(11,37,69,0.04);
+    }
+    .card-title { font-size: 13px; font-weight: 700; color: var(--navy); margin-bottom: 4px; }
+    .muted { font-size: 12px; color: var(--muted); line-height: 1.45; }
+    .badge {
+      display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 8px;
+      border-radius: 999px; background: #E0F2FE; color: var(--teal); margin-bottom: 6px;
+    }
+    .badge.gold { background: #FEF3C7; color: #92400E; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .module-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--teal);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: left;
+      cursor: pointer;
+    }
+    .module-tile strong { display: block; font-size: 12px; color: var(--navy); margin-bottom: 2px; }
+    .module-tile span { font-size: 10.5px; color: var(--muted); }
+    .form-group { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+    input, select, textarea {
+      width: 100%; padding: 9px 10px; border: 1px solid #CBD5E1; border-radius: 9px;
+      font-size: 12px; background: #fff; color: var(--text);
+    }
+    .primary-btn {
+      width: 100%; background: var(--teal); color: #fff; border: none; border-radius: 10px;
+      padding: 10px; font-size: 12px; font-weight: 700; cursor: pointer; margin-top: 6px;
+    }
+    .primary-btn:hover { background: var(--navy); }
+    .list-item {
+      border: 1px solid var(--border); border-radius: 11px; padding: 10px; background: #FAFBFD;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .list-item-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .bottom-nav {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px 10px;
+      flex-shrink: 0;
+    }
+    .nav-btn {
+      border: none; background: transparent; display: flex; flex-direction: column;
+      align-items: center; gap: 2px; font-size: 10px; font-weight: 600; color: var(--muted); cursor: pointer;
+    }
+    .nav-btn.active { color: var(--navy); }
+    .nav-dot { width: 6px; height: 6px; border-radius: 999px; background: var(--gold); opacity: 0; }
+    .nav-btn.active .nav-dot { opacity: 1; }
+    .toast {
+      position: absolute; bottom: 74px; left: 50%; transform: translateX(-50%);
+      background: var(--navy); color: #fff; padding: 8px 14px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+      white-space: nowrap; z-index: 30;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="phone-frame">
+    <!-- Front-end splash screen before app features -->
+    <div id="splash" class="splash-screen">
+      <div class="splash-mark">IB</div>
+      <div class="splash-title">INCUBRIDGE</div>
+      <p class="splash-tagline">Connect • Innovate • Incubate • Collaborate</p>
+      <button class="splash-cta" onclick="enterApp()">Enter App</button>
+    </div>
+
+    <div class="status-bar">
+      <span>9:41</span>
+      <span>INCUBRIDGE</span>
+      <span>5G • 100%</span>
+    </div>
+    <header class="app-header">
+      <div>
+        <h1>INCUBRIDGE</h1>
+        <p>Connect • Innovate • Incubate • Collaborate</p>
+      </div>
+      <div class="header-actions">
+        <button class="pill-btn" onclick="resetDemo()">Reset</button>
+      </div>
+    </header>
+    <div class="role-strip">
+      <span>View:</span>
+      <div class="seg">
+        <button id="role-student" class="active" onclick="setRole('student')">Student / Founder</button>
+        <button id="role-incubator" onclick="setRole('incubator')">Incubator Reviewer</button>
+      </div>
+    </div>
+
+    <main id="view" class="scroll-area"></main>
+    <div id="toast" class="toast"></div>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="hub" onclick="setTab('hub')"><span>Hub</span><div class="nav-dot"></div></button>
+      <button class="nav-btn" data-tab="student" onclick="setTab('student')"><span>Ideas</span><div class="nav-dot"></div></button>
+      <button class="nav-btn" data-tab="startup" onclick="setTab('startup')"><span>Mentors</span><div class="nav-dot"></div></button>
+      <button class="nav-btn" data-tab="centres" onclick="setTab('centres')"><span>Centres</span><div class="nav-dot"></div></button>
+      <button class="nav-btn" data-tab="collab" onclick="setTab('collab')"><span>Schools/Col</span><div class="nav-dot"></div></button>
+    </nav>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "incubridge_mobile_proto_v3";
+    const SEED = {
+      role: "student",
+      tab: "hub",
+      collabSegment: "school",
+      ideas: [
+        { id: "IDEA-101", title: "Smart Drip Sensor for Cotton Farms", track: "AgriTech", institution: "Institutional 1", status: "Under Review" },
+        { id: "IDEA-102", title: "Low-Cost Water Filtration Kit", track: "Sustainability", institution: "School 1", status: "Shortlisted" }
+      ],
+      mentors: [
+        { id: "M1", name: "Mentor 1", domain: "Go-To-Market & Pitching", slots: "Tue / Thu • Online" },
+        { id: "M2", name: "Mentor 2", domain: "Grants, Seed Funding & Compliance", slots: "Wed • Regional Hub" },
+        { id: "M3", name: "Mentor 3", domain: "Hardware Prototyping & QA", slots: "Fri • Hybrid" },
+        { id: "M4", name: "Mentor 4", domain: "Unit Economics & B2B Partnerships", slots: "Sat • Online" }
+      ],
+      centres: [
+        { name: "AIC-BAMU Foundation", city: "Regional Hub", focus: "DeepTech, Agri & Cohort Incubation", open: "Open Cohort" },
+        { name: "MAGIC Incubation", city: "Regional Hub", focus: "MSME Acceleration & Prototyping", open: "Applications Open" },
+        { name: "MSInS Ecosystem Incubators", city: "State Network", focus: "Startup Schemes & Mentorship", open: "Rolling" }
+      ],
+      schools: [
+        { name: "School 1", focus: "ATL Tinkering & Junior Idea Club", events: "Awareness Session, Science Fair" },
+        { name: "School 2", focus: "Foundational Innovation & Problem Hunt", events: "Design Thinking Workshop" }
+      ],
+      colleges: [
+        { name: "Institutional 1", focus: "IIC Cell, Student Incubation & Research", events: "Hackathon, Seminar, Mentor Clinic" },
+        { name: "Institutional 2", focus: "Startup Screening & Campus Outreach", events: "Pitch Day, Industry Talk" }
+      ]
+    };
+
+    let state = loadState();
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...SEED, ...JSON.parse(raw) } : structuredClone(SEED);
+      } catch { return structuredClone(SEED); }
+    }
+    function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    function enterApp() {
+      const el = document.getElementById("splash");
+      el.classList.add("hide");
+      setTimeout(() => { el.style.display = "none"; }, 480);
+    }
+    // Auto-dismiss splash after brief launch feel, while keeping Enter App clickable
+    setTimeout(() => {
+      const el = document.getElementById("splash");
+      if (el && el.style.display !== "none") enterApp();
+    }, 1800);
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window._t);
+      window._t = setTimeout(() => el.classList.remove("show"), 2000);
+    }
+    function setRole(role) {
+      state.role = role;
+      document.getElementById("role-student").classList.toggle("active", role === "student");
+      document.getElementById("role-incubator").classList.toggle("active", role === "incubator");
+      saveState();
+      render();
+    }
+    function setTab(tab) {
+      state.tab = tab;
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      saveState();
+      render();
+    }
+    function resetDemo() {
+      state = structuredClone(SEED);
+      saveState();
+      document.getElementById("role-student").classList.add("active");
+      document.getElementById("role-incubator").classList.remove("active");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === "hub"));
+      render();
+      showToast("Demo data reset");
+    }
+
+    function submitIdea(e) {
+      e.preventDefault();
+      const title = document.getElementById("ideaTitle").value.trim();
+      const track = document.getElementById("ideaTrack").value;
+      const inst = document.getElementById("ideaInst").value;
+      if (!title) return;
+      state.ideas.unshift({
+        id: "IDEA-" + Math.floor(200 + Math.random() * 799),
+        title, track, institution: inst, status: "Submitted"
+      });
+      saveState();
+      render();
+      showToast("Idea saved to localStorage");
+    }
+    function toggleIdeaStatus(id) {
+      const item = state.ideas.find(x => x.id === id);
+      if (!item) return;
+      const order = ["Submitted", "Under Review", "Shortlisted"];
+      item.status = order[(order.indexOf(item.status) + 1) % order.length];
+      saveState();
+      render();
+      showToast(id + " -> " + item.status);
+    }
+
+    function render() {
+      const v = document.getElementById("view");
+      if (state.tab === "hub") {
+        v.innerHTML = `
+          <div class="card">
+            <span class="badge gold">${state.role === "student" ? "STUDENT / FOUNDER VIEW" : "INCUBATOR REVIEWER VIEW"}</span>
+            <div class="card-title">Two-Way Connectivity Hub</div>
+            <p class="muted">Connect schools, colleges, mentors, and incubation centres in one workflow.</p>
+          </div>
+          <div class="grid-2">
+            <button class="module-tile" onclick="setTab('student')"><strong>1. Student &amp; Education</strong><span>${state.ideas.length} ideas • competitions</span></button>
+            <button class="module-tile" onclick="setTab('startup')"><strong>2. Startup Dev</strong><span>${state.mentors.length} anonymized mentors</span></button>
+            <button class="module-tile" onclick="setTab('centres')"><strong>3. Incubation Centres</strong><span>${state.centres.length} hubs</span></button>
+            <button class="module-tile" onclick="setTab('collab')"><strong>4. Institutional Collab</strong><span>Schools &amp; Colleges split</span></button>
+          </div>
+          <div class="card">
+            <div class="card-title">Recent Pipeline Activity</div>
+            ${state.ideas.slice(0, 3).map(i => `
+              <div class="list-item" style="margin-top:8px;">
+                <div class="list-item-top"><strong style="font-size:12px;">${i.title}</strong><span class="badge">${i.status}</span></div>
+                <span class="muted">${i.id} • ${i.track} • ${i.institution}</span>
+              </div>
+            `).join("")}
+          </div>`;
+      } else if (state.tab === "student") {
+        v.innerHTML = `
+          <div class="card">
+            <span class="badge">STUDENT &amp; EDUCATION MODULE</span>
+            <div class="card-title">Submit an Incubation Idea</div>
+            <form class="form-group" onsubmit="submitIdea(event)">
+              <input id="ideaTitle" placeholder="Idea title (e.g., Solar Cold Storage)" required />
+              <select id="ideaTrack">
+                <option>AgriTech</option><option>EdTech</option><option>Sustainability</option><option>HealthTech</option>
+              </select>
+              <select id="ideaInst">
+                <option>Institutional 1</option>
+                <option>Institutional 2</option>
+                <option>School 1</option>
+                <option>School 2</option>
+              </select>
+              <button class="primary-btn" type="submit">Submit Idea</button>
+            </form>
+          </div>
+          <div class="card">
+            <div class="card-title">Submitted Ideas (${state.ideas.length})</div>
+            <div class="form-group">
+              ${state.ideas.map(i => `
+                <div class="list-item">
+                  <div class="list-item-top"><strong style="font-size:12px;">${i.title}</strong><span class="badge">${i.status}</span></div>
+                  <span class="muted">${i.id} • ${i.track} • ${i.institution}</span>
+                  ${state.role === "incubator" ? `<button class="pill-btn" style="color:var(--navy);border-color:#CBD5E1;align-self:flex-start;margin-top:4px;" onclick="toggleIdeaStatus('${i.id}')">Cycle Status</button>` : ""}
+                </div>
+              `).join("")}
+            </div>
+          </div>`;
+      } else if (state.tab === "startup") {
+        v.innerHTML = `
+          <div class="card">
+            <span class="badge">STARTUP DEVELOPMENT MODULE</span>
+            <div class="card-title">Anonymized Mentor Directory</div>
+            <p class="muted">Profiles, funding info, technical experts, business planning &amp; networking.</p>
+            <div class="form-group">
+              ${state.mentors.map(m => `
+                <div class="list-item">
+                  <div class="list-item-top"><strong style="font-size:12px;">${m.name}</strong><span class="badge gold">Verified</span></div>
+                  <span class="muted">${m.domain}</span>
+                  <span class="muted">Availability: ${m.slots}</span>
+                  <button class="pill-btn" style="color:var(--navy);border-color:#CBD5E1;align-self:flex-start;margin-top:4px;" onclick="showToast('Session requested with ${m.name}')">Request Slot</button>
+                </div>
+              `).join("")}
+            </div>
+          </div>`;
+      } else if (state.tab === "centres") {
+        v.innerHTML = `
+          <div class="card">
+            <span class="badge">INCUBATION CENTRE MODULE</span>
+            <div class="card-title">Incubation Centres</div>
+            <div class="form-group">
+              ${state.centres.map(c => `
+                <div class="list-item">
+                  <div class="list-item-top"><strong style="font-size:12px;">${c.name}</strong><span class="badge">${c.open}</span></div>
+                  <span class="muted">${c.city} • ${c.focus}</span>
+                </div>
+              `).join("")}
+            </div>
+          </div>`;
+      } else {
+        const items = state.collabSegment === "school" ? state.schools : state.colleges;
+        v.innerHTML = `
+          <div class="card">
+            <span class="badge">INSTITUTIONAL COLLABORATION MODULE</span>
+            <div class="card-title">Segmented School vs. College Connect</div>
+            <div class="seg" style="margin:8px 0 10px;width:fit-content;">
+              <button class="${state.collabSegment === "school" ? "active" : ""}" onclick="state.collabSegment='school';saveState();render();">Schools (1 &amp; 2)</button>
+              <button class="${state.collabSegment === "college" ? "active" : ""}" onclick="state.collabSegment='college';saveState();render();">Colleges (1 &amp; 2)</button>
+            </div>
+            <div class="form-group">
+              ${items.map(x => `
+                <div class="list-item">
+                  <strong style="font-size:12px;">${x.name}</strong>
+                  <span class="muted">${x.focus}</span>
+                  <span class="muted">Activities: ${x.events}</span>
+                </div>
+              `).join("")}
+            </div>
+          </div>`;
+      }
+    }
+    render();
+  </script>
+</body>
+</html>
